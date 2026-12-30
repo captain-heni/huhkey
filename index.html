@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Huhkey — 모르는 말을 바로 쉽게</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="description" content="맥에서 모르는 말을 선택하고 단축키를 누르면 쉬운 설명이 바로 옆에 뜹니다.">
+<style>
+:root{--black:#000;--white:#f5f5f7;--mute:#98989f;--hair:rgb(255 255 255/.12);--paper:#f5f5f7;--ink:#0b0b0d;--sub:#5f5f66;--line:#d9d9de;--blue:#3b7bff;--deep:#1f5ae0;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;background:var(--black)}
+body{color:var(--ink);font:17px/1.6 -apple-system,"SF Pro Display","Apple SD Gothic Neo","Noto Sans KR",sans-serif;letter-spacing:-.011em;word-break:keep-all;overflow-wrap:anywhere;position:relative;overflow-x:clip;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+button{font:inherit;letter-spacing:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:24px}
+
+.nav{position:fixed;z-index:20;inset:12px 0 auto;margin:0 auto;width:min(1120px,calc(100% - 24px));height:56px;display:flex;align-items:center;gap:8px;padding:0 8px 0 12px;border-radius:99px;color:var(--white);background:rgb(20 20 23/.6);box-shadow:inset 0 0 0 1px var(--hair);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);transition:background .3s,color .3s,box-shadow .3s}
+.nav.day{color:var(--ink);background:rgb(255 255 255/.72);box-shadow:inset 0 0 0 1px rgb(0 0 0/.07)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;font-size:18px;letter-spacing:-.03em;color:inherit;text-decoration:none;white-space:nowrap}
+.mark{width:32px;height:32px;border-radius:8px;box-shadow:0 0 0 1px var(--hair)}
+.links{display:flex;gap:28px;margin-inline:auto;font-size:14px}
+.links a{color:inherit;text-decoration:none;opacity:.7;white-space:nowrap;transition:opacity .15s}
+.links a:hover{opacity:1}
+.lang{display:flex}
+.lang button{border:0;background:none;cursor:pointer;font-size:14px;min-height:40px;padding:0 9px;opacity:.6;white-space:nowrap}
+.lang button:hover,.lang button[aria-pressed=true]{opacity:1}
+.lang button[aria-pressed=true]{font-weight:650}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border-radius:99px;background:#fff;color:#000;font-weight:600;font-size:17px;text-decoration:none;white-space:nowrap;transition:background .2s,transform .2s var(--ease)}
+.btn:hover{background:#dcdce1}
+.btn:active{transform:scale(.97)}
+.btn.s{min-height:40px;padding:0 18px;font-size:14px}
+.day .btn{background:#0b0b0d;color:#fff}
+.day .btn:hover{background:#34343a}
+
+.night{background:var(--black);color:var(--white)}
+.hero{text-align:center;padding-top:clamp(128px,18vh,176px)}
+h1{font-size:clamp(46px,9vw,104px);line-height:1.12;letter-spacing:-.055em;font-weight:700;text-wrap:balance}
+.hl{position:relative;display:inline-block;padding-inline:.09em;margin-inline:-.09em;border-radius:.09em;background:linear-gradient(var(--blue),var(--blue)) no-repeat 0 50%/100% 92%;animation:sweep .9s .35s var(--ease) backwards}
+.hl::after{content:"";position:absolute;right:-.12em;bottom:-.3em;width:.4em;height:.52em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 29'%3E%3Cpath d='M2 2v21l5.200-4.800 3.600 8.600 3.900-1.700-3.600-8.300H18z' fill='%23fff' stroke='%23000' stroke-width='1.800' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center/contain;animation:glide .9s .35s var(--ease) backwards}
+@keyframes sweep{from{background-size:0 92%}}
+@keyframes glide{from{right:100%}}
+.lead{font-size:clamp(18px,2vw,22px);line-height:1.5;color:var(--mute);max-width:29em;margin:28px auto 32px;text-wrap:balance}
+.acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 1px rgb(255 255 255/.35)}.btn.ghost:hover{background:rgb(255 255 255/.12)}.note a{color:inherit}.steps{margin-top:28px;padding-left:22px;display:grid;gap:12px;max-width:36em;color:var(--sub)}.steps b{color:var(--ink)}
+.note{font-size:14px;color:var(--mute);margin-top:14px}
+.rail{margin:44px calc(50% - 50vw) 0;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
+.chips{list-style:none;padding:4px 0;display:flex;width:max-content;animation:drift 70s linear infinite}
+.rail:hover .chips,.rail:focus-within .chips,.rail.hold .chips{animation-play-state:paused}
+@keyframes drift{to{transform:translateX(-50%)}}
+.chips li{margin-right:8px}
+.chips button{min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--hair);background:none;color:#c9c9cf;font-size:15px;white-space:nowrap;cursor:pointer;transition:background .15s,color .15s}
+.chips button:hover{background:#1c1c20;color:#fff}
+.chips button.on{background:var(--blue);border-color:transparent;color:#fff}
+
+.stage{padding-block:72px 96px}
+.pin{display:grid;justify-items:center;align-content:center;gap:28px}
+.say{font-size:clamp(22px,2.6vw,30px);font-weight:600;letter-spacing:-.035em;line-height:1.3;text-align:center;min-height:1.3em;padding-inline:24px}
+.mac{--w:min(1120px,92vw,calc((100vh - 220px)*1.6));width:var(--w);transform-origin:50% 0}
+.lid{border-radius:24px;padding:9px;background:#0b0b0d;box-shadow:0 0 0 1px #3c3c42,0 60px 160px -40px rgb(59 123 255/.5)}
+.screen{position:relative;aspect-ratio:16/10;border-radius:15px;overflow:hidden;container-type:inline-size;isolation:isolate;text-align:left;background:radial-gradient(90% 75% at 50% 112%,#dfe9ff 0,#8db2ff 18%,#3b7bff 38%,#1539a6 60%,transparent 82%),#05070f}
+.bar{display:flex;gap:18px;align-items:center;height:32px;padding-inline:16px;font-size:13px;color:#fff;user-select:none}
+.bar b{font-weight:650}.bar .r{margin-left:auto;display:flex;gap:16px;align-items:center}
+.bar .on-bar{background:rgb(255 255 255/.18);border-radius:6px;padding:1px 8px;font-weight:600}
+.win{position:absolute;left:9%;right:9%;top:13%;bottom:11%;border-radius:18px;background:rgb(16 18 25/.74);backdrop-filter:blur(36px) saturate(1.5);-webkit-backdrop-filter:blur(36px) saturate(1.5);color:#f0f1f4;box-shadow:inset 0 0 0 1px rgb(255 255 255/.14),0 30px 80px rgb(0 6 40/.45);overflow:hidden}
+.dots{display:flex;gap:8px;padding:16px 16px 0}
+.dots i{width:12px;height:12px;border-radius:50%;background:rgb(255 255 255/.2)}
+.read{padding:clamp(20px,3.4cqw,40px) clamp(20px,5cqw,60px);font-size:clamp(18px,2.5cqw,28px);line-height:1.72;letter-spacing:-.022em}
+.w{cursor:pointer;border-radius:5px;text-decoration:underline rgb(141 178 255/.75) 1.5px;text-underline-offset:7px;background:linear-gradient(var(--deep),var(--deep)) no-repeat 0/0 100%}
+.w:hover{background-color:rgb(59 123 255/.3)}
+.w.on{background-size:100% 100%;transition:background-size .35s var(--ease);text-decoration-color:transparent}
+.keys{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);display:flex;gap:8px;opacity:0;transition:opacity .25s;pointer-events:none}
+.keys kbd{min-width:60px;height:56px;padding-inline:12px;font:500 22px/1 -apple-system,sans-serif;border-radius:14px;display:grid;place-items:center;background:#fff;color:#0b0b0d;box-shadow:0 12px 32px rgb(0 0 0/.35);transition:transform .15s var(--ease),background .15s,color .15s}
+[data-step="1"] .keys,[data-step="2"] .keys{opacity:1}
+[data-step="2"] .keys kbd{transform:scale(.92);background:var(--deep);color:#fff}
+.ptr{position:absolute;left:0;top:0;width:22px;z-index:6;pointer-events:none;transition:transform .55s var(--ease),opacity .2s;filter:drop-shadow(0 2px 3px rgb(0 0 0/.4))}
+[data-step="3"] .ptr{opacity:0}
+
+#card{position:absolute;z-index:10;width:min(340px,calc(100% - 32px));background:rgb(38 39 45/.96);color:#f5f5f7;border-radius:18px;padding:18px;box-shadow:inset 0 0 0 1px rgb(255 255 255/.14),0 24px 60px rgb(0 0 0/.45);font-size:15px;line-height:1.55;text-align:left}
+#card[hidden]{display:none}
+#card .top{display:flex;justify-content:space-between;gap:12px;font-weight:650;font-size:16px;margin-bottom:2px}
+#card button{background:none;border:0;border-radius:50%;color:#b8b8bf;font-size:20px;line-height:1;cursor:pointer;width:32px;height:32px;margin:-6px -8px -6px 0;flex:none}
+#card button:hover{background:rgb(255 255 255/.1)}
+#card .like{color:#b8b8bf;margin-top:8px;font-size:14px}
+#card .src{color:#b8b8bf;font-size:12px;margin-top:12px}
+#card.pop{animation:pop .28s var(--ease)}
+@keyframes pop{from{opacity:0;transform:translateY(-8px) scale(.96)}}
+
+.day-part{background:var(--paper);color:var(--ink);border-radius:40px 40px 0 0;padding-bottom:clamp(80px,10vw,136px)}
+section{padding-top:clamp(88px,11vw,152px)}
+h2{font-size:clamp(32px,5.2vw,60px);line-height:1.12;letter-spacing:-.05em;font-weight:700;text-wrap:balance}
+.bento{margin-top:clamp(32px,4vw,56px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.tile{border-radius:28px;background:#fff;padding:clamp(24px,2.8vw,36px);display:flex;flex-direction:column;justify-content:space-between;gap:36px;min-height:290px;grid-column:span 2}
+.tile.big{grid-column:span 4}
+.tile p{color:var(--sub);max-width:30em}
+.tile.ink{background:#0b0b0d;color:var(--white)}.tile.ink p{color:var(--mute)}
+.tile.blue{background:var(--deep);color:#fff}.tile.blue p{color:#fff}
+.was{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--mute);font-size:18px;margin-bottom:20px}
+.was li{text-decoration:line-through 1.5px}
+.now{font-size:clamp(46px,7.4vw,88px);font-weight:700;letter-spacing:-.06em;line-height:1.05}
+.now span{color:#7ba6ff;font-weight:400}
+.num{font-size:clamp(88px,11vw,136px);font-weight:700;letter-spacing:-.07em;line-height:.85}
+.from{font-size:20px;color:var(--sub)}
+.to{font-size:clamp(34px,3.8vw,46px);font-weight:700;letter-spacing:-.05em;line-height:1.12;margin-top:4px}
+.pick{font-size:18px;line-height:1.7}
+.pick span{background:#d3e1ff;border-radius:5px;padding:3px 6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.ans{font-size:clamp(20px,2.2vw,26px);font-weight:600;letter-spacing:-.035em;line-height:1.42;margin-top:16px;text-wrap:pretty}
+.safe{margin-top:clamp(32px,4vw,56px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}
+.safe h3{font-size:21px;font-weight:650;letter-spacing:-.03em;line-height:1.35;margin-bottom:8px}
+.safe p{color:var(--sub)}
+#faq{display:grid;grid-template-columns:2fr 3fr;gap:32px 64px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;padding-block:20px;font-weight:600;font-size:19px;letter-spacing:-.025em}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-weight:300;font-size:28px;line-height:1;color:var(--sub);transition:transform .25s var(--ease)}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq p{color:var(--sub);padding-bottom:22px;max-width:36em}
+
+.end{text-align:center;padding-top:clamp(96px,13vw,176px);overflow:hidden}
+.end h2{font-size:clamp(44px,8vw,96px)}
+.end p{color:var(--mute);font-size:19px;margin:20px auto 32px;max-width:30em;text-wrap:balance}
+footer{margin-top:clamp(80px,11vw,152px);padding-block:24px 32px;border-top:1px solid var(--hair);display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between;color:var(--mute);font-size:14px;text-align:left}footer a{color:inherit}
+
+@supports (animation-timeline:view()){
+  .tile,.safe>div,h2{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
+  @keyframes rise{from{opacity:.15;transform:translateY(36px)}}
+}
+@media (min-width:900px){
+  .scrub .stage{height:340vh;padding:0;margin-top:-6vh}
+  .scrub .pin{position:sticky;top:0;height:100vh;padding-top:64px}
+}
+@media (max-width:899px){
+  .links{display:none}.lang{margin-left:auto}
+  .mac{width:auto;margin-inline:16px;justify-self:stretch}
+  .lid{padding:0;border-radius:24px}
+  .screen{aspect-ratio:auto;border-radius:24px;padding-bottom:16px}
+  .win{position:relative;inset:auto;margin:8px 12px 0;padding-bottom:236px}
+  .bar{height:40px}.bar span:not(.on-bar,.r){display:none}
+  .keys{bottom:36px}
+  .tile,.tile.big{grid-column:span 6;min-height:220px}
+  .safe,#faq{grid-template-columns:minmax(0,1fr);gap:28px}
+  .stage{padding-block:64px 80px}
+}
+@media (max-width:480px){.nav .btn{display:none}.wrap{padding-inline:20px}.day-part{border-radius:32px 32px 0 0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}.chips{width:auto;flex-wrap:wrap;justify-content:center;row-gap:8px;padding-inline:20px}.chips [aria-hidden]{display:none}.rail{-webkit-mask:none;mask:none}}
+.tile.blue{container-type:inline-size}.tile.blue .num{white-space:nowrap;font-size:min(88px,36cqi)}
+</style>
+</head>
+<body>
+<header class="nav" id="nav">
+  <a class="brand" href="#top"><img class="mark" src="icon.svg" alt="" width="32" height="32"><span>Huhkey</span></a>
+  <nav class="links" data-i="links"><a href="#try">해보기</a><a href="#what">풀어 주는 것</a><a href="#safe">개인 정보</a><a href="#faq">질문</a></nav>
+  <div class="lang" role="group" aria-label="언어 / Language"><button type="button" data-lang="ko" lang="ko">한국어</button><button type="button" data-lang="en" lang="en">English</button></div>
+  <a class="btn s" href="#try" data-try data-i="navgo">직접 해보기</a>
+</header>
+
+<main id="top">
+<div class="night">
+  <div class="hero wrap">
+    <h1 data-i="h1"><span class="hl">모르는 말</span>,<br>선택하고 딸깍.</h1>
+    <p class="lead" data-i="lead">읽다가 막히는 말을 선택하고 단축키를 누르면, 바로 옆에 쉬운 설명이 뜹니다.</p>
+    <div class="acts"><a class="btn" href="Huhkey.zip" download data-i="get">맥용 무료로 받기</a><a class="btn ghost" href="#try" data-try data-i="go">먼저 해보기</a></div>
+    <p class="note" data-i="note">무료 · macOS 26 이상 · 처음 열 때 <a href="#open">한 번 허락</a>이 필요합니다</p>
+    <div class="rail" id="rail"><ul class="chips" id="chips"></ul></div>
+  </div>
+
+  <div class="stage" id="try" data-step="0">
+    <div class="pin">
+      <p class="say" id="say" aria-live="off"></p>
+      <div class="mac" id="mac">
+        <div class="lid"><div class="screen" id="screen">
+          <div class="bar" aria-hidden="true" data-i="bar"><b>글 읽기</b><span>파일</span><span>편집</span><span>보기</span><span class="r"><span class="on-bar">Huhkey</span>오후 4:20</span></div>
+          <div class="win"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            <p class="read" id="read" data-i="read">혼자 만든 어떤 앱은 <span class="w">bootstrapped</span>로 시작했습니다. <span class="w">바이브 코딩</span>으로 만들어 첫 주에 <span class="w">$39</span>를 벌었고, 지금은 <span class="w">이탈률</span>을 줄이는 중입니다. 다음 <span class="w">배포</span>에서는 <span class="w main">API</span>를 더 빠르게 고칩니다.</p>
+          </div>
+          <div class="keys" aria-hidden="true"><kbd>⌥</kbd><kbd>Q</kbd></div>
+          <svg class="ptr" id="ptr" viewBox="0 0 22 30" aria-hidden="true"><path d="M2 2v21l5.2-4.8 3.6 8.6 3.9-1.7-3.6-8.3H18z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="night"><div class="day-part" id="day">
+  <section class="wrap" id="what">
+    <h2 data-i="h2a">읽던 자리에서, 바로.</h2>
+    <div class="bento" data-i="bento">
+      <div class="tile big ink"><div><ul class="was"><li>선택</li><li>복사</li><li>AI 열기</li><li>붙여넣기</li><li>답 읽기</li></ul><div class="now">선택 <span>→</span> 딸깍</div></div><p>다섯 번 할 일이 두 번으로 끝납니다.</p></div>
+      <div class="tile blue"><div class="num">3039</div><p>학교, 친구 같은 기본 말부터 코딩, 뉴스까지 3039개는 미리 써 둔 쉬운 설명이 바로 나옵니다.</p></div>
+      <div class="tile"><div><div class="from">$39</div><div class="to" id="won">약 5만 2천 원</div></div><p>어느 나라 돈으로 볼지 고르면 그날 환율로 계산합니다. 이 값은 <span id="rateday">2026년 12월 29일</span> 기준입니다.</p></div>
+      <div class="tile big"><div><div class="pick"><span>push 전에 rebase 하거나 merge 해야 합니다.</span></div><div class="ans">내 컴퓨터에 있는 일을 인터넷에 올리기 전에 내용을 다시 정리하거나 따로 하던 일을 하나로 모아야 합니다.</div></div><p>긴 문장은 맥에 들어 있는 AI가 풉니다. 틀릴 수 있어서 설명마다 표시합니다.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap" id="safe">
+    <h2 data-i="h2c">고른 글은 맥 밖으로 나가지 않습니다</h2>
+    <div class="safe" data-i="safe">
+      <div><h3>설명은 맥 안에서</h3><p>인터넷은 환율을 받아올 때만 쓰고, 그때도 고른 글은 보내지 않습니다. 이름처럼 보이는 말에는 ‘구글에서 찾기’ 버튼이 나오는데, 직접 누를 때만 그 말이 구글로 갑니다. 단어장에 없던 말은 나중에 넣으려고 맥 안에만 적어 둡니다.</p></div>
+      <div><h3>단축키를 눌렀을 때만</h3><p>평소에는 화면의 글을 읽지 않습니다. 비밀번호 칸도 읽지 않습니다.</p></div>
+      <div><h3>허락하지 않아도</h3><p>선택한 글을 바로 읽으려면 맥의 ‘손쉬운 사용’ 허락이 필요합니다. 허락하지 않으면 글을 복사한 뒤 단축키를 누르면 됩니다.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap" id="open">
+    <h2 data-i="h2o">처음 열 때</h2>
+    <ol class="steps" data-i="steps"><li>받은 <b>Huhkey.zip</b>을 열고, 나온 Huhkey를 <b>응용 프로그램</b> 폴더로 옮긴 뒤 엽니다.</li><li>애플이 확인하지 않은 앱이라는 경고가 뜨면 <b>완료</b>를 누릅니다. 아직 애플에 등록하지 않은 앱이라 나오는 경고입니다.</li><li><b>시스템 설정 → 개인정보 보호 및 보안</b>에서 아래로 내려가 <b>그래도 열기</b>를 누릅니다.</li><li>Huhkey가 켜지면 <b>손쉬운 사용</b>을 허락합니다. 그래야 선택한 글을 읽을 수 있습니다. 싫으면 복사한 뒤 ⌥Q를 눌러도 됩니다.</li></ol>
+  </section>
+
+  <section class="wrap" id="faq">
+    <h2 data-i="h2d">궁금할 만한 것</h2>
+    <div class="faq" data-i="faq">
+      <details open><summary>왜 경고가 뜨나요?</summary><p>애플에 돈을 내고 등록하면 경고가 사라지는데, 아직 등록하지 않았습니다. 찜찜하면 위의 맥 화면에서 먼저 해보세요.</p></details>
+      <details><summary>무엇을 바꿀 수 있나요?</summary><p>설정에서 한국어와 영어, 어느 나라 돈으로 바꿀지, 그리고 비유처럼 설명창에 넣을 것을 고를 수 있습니다.</p></details>
+      <details><summary>얼마인가요?</summary><p>지금은 무료입니다. 나중에 돈을 받는 기능이 생길 수 있습니다.</p></details>
+      <details><summary>어떤 맥에서 되나요?</summary><p>macOS 26 이상이고 애플 칩(M1 이상)이 들어 있는 맥입니다. Apple Intelligence를 켜면 단어장에 없는 말과 긴 문장도 풀어 줍니다. 끄면 단어 3039개와 돈 계산만 됩니다.</p></details>
+      <details><summary>설명이 틀릴 수도 있나요?</summary><p>네. AI가 만든 설명은 틀릴 수 있어서 그렇다고 표시합니다. 미리 써 둔 단어 3039개도 AI가 쓴 초안이라, 사람이 확인하기 전에는 ‘AI 초안’이라고 나옵니다.</p></details>
+      <details><summary>이름은 무슨 뜻인가요?</summary><p>영어로 “Huh?”는 “응? 뭐라고?”라는 말입니다. 그럴 때 누르는 키라서 Huhkey입니다.</p></details>
+    </div>
+  </section>
+</div></div>
+
+<div class="night end">
+  <div class="wrap">
+    <h2 data-i="h2e">막히면, 딸깍.</h2>
+    <p data-i="endp">위의 맥 화면에서 다른 말도 눌러 보세요.</p>
+    <a class="btn" href="#try" data-try data-i="again">다시 해보기</a>
+    <footer data-i="foot"><span>Huhkey 0.3 · Glavro</span><span>macOS 26 이상 · 애플 칩</span><a href="https://www.exchangerate-api.com">환율 제공: Exchange Rate API</a></footer>
+  </div>
+</div>
+</main>
+
+<div id="card" role="status" hidden><div class="top"><span id="t"></span><button type="button" id="x" aria-label="닫기">×</button></div><p id="m"></p><p class="like" id="l"></p><p class="src" id="s"></p></div>
+
+<script src="words.js"></script>
+<script>
+const $=id=>document.getElementById(id), all=q=>[...document.querySelectorAll(q)], card=$('card'), stage=$('try'), screenEl=$('screen'), map=new Map();
+const tidy=s=>s.replace(/^[\s\p{P}`]+|[\s\p{P}`]+$/gu,'').split(/\s+/).join(' '), key=s=>tidy(s).toLowerCase(), exact=new Map();
+const look=s=>{const k=s.toLowerCase();return exact.has(k)&&exact.get(k)!==s?undefined:map.get(k)};
+for(const w of WORDS){for(const k of [w.말,...w.다른이름])map.set(key(k),w);for(const k of w.그대로||[])exact.set(key(k),tidy(k))}
+const ENDS=['해야','하고','하는','에서','에게','으로','이나','이란','이며','까지','부터','하기','하면','은','는','이','가','을','를','에','의','로','와','과','도','란','나'];
+function find(s){const k=tidy(s),w=look(k);if(w)return w;
+  for(const e of ENDS)if(k.endsWith(e)&&k.length>e.length){const c=look(k.slice(0,-e.length).trim());if(c)return c}}
+function explain(s){
+  if(s.trim()==='$39'){const w=Math.round(rate.krw).toLocaleString('en-US');return lang==='ko'?[won()+'입니다.',`1달러 = ${w}원 · ${rateDay({month:'long',day:'numeric'})} 기준`,'']:[won()+'.',`1 USD = ${w} KRW · ${rateDay({month:'long',day:'numeric'})} rate`,'']}
+  const w=find(s);if(w)return lang==='ko'?[w.뜻,w.비유,w.확인?'Huhkey 단어장':'AI 초안 · 아직 확인 안 함']:[w.영어뜻,w.영어비유,w.확인?'Huhkey word list':'AI draft · not checked yet'];
+  if(lang==='en')return ['This page only knows 3039 words.','The Mac app asks the AI built into your Mac about everything else.',''];
+  return ['이 홈페이지에는 단어 3039개만 들어 있습니다.','맥용 Huhkey에서는 이런 말도 맥의 AI가 풀어 줍니다.',''];
+}
+let on,lang='ko';
+// 그날 환율. 받아 오지 못하면 적어 둔 값과 그 날짜를 보여 준다.
+let rate={krw:1339,day:new Date(2026,11,29)};
+const rateDay=o=>rate.day.toLocaleDateString(lang==='ko'?'ko-KR':'en-US',o);
+function won(){const v=39*rate.krw;if(lang==='en')return `About ${(Math.round(v/100)*100).toLocaleString('en-US')} Korean won`;
+  const k=Math.round(v/1000),m=Math.floor(k/10),c=k%10;return `약 ${m?m+'만':''}${m&&c?' ':''}${c?c+'천':''} 원`}
+function paintRate(){$('won').textContent=won();$('rateday').textContent=rateDay({year:'numeric',month:'long',day:'numeric'})}
+async function getRate(){try{
+  const j=await(await fetch('https://open.er-api.com/v6/latest/USD',{signal:AbortSignal.timeout(5000)})).json(),k=j.rates?.KRW;
+  if(j.result==='success'&&k>0&&j.time_last_update_unix>0){rate={krw:k,day:new Date(j.time_last_update_unix*1000)};paintRate()}
+}catch{}}
+const last=el=>{const r=el.getClientRects();return r[r.length-1]};
+function close(){card.hidden=true;$('rail').classList.remove('hold');on?.classList.remove('on');on=null}
+// 맥 화면은 크기가 변하므로, 위치를 그 화면 안의 좌표로 바꿔서 놓는다.
+function inside(host,rect){const h=host.getBoundingClientRect(),k=h.width/host.offsetWidth;return {x:(rect.left-h.left)/k,y:(rect.top-h.top)/k,b:(rect.bottom-h.top)/k,r:(rect.right-h.left)/k}}
+function open(text,rect,el,host){
+  close();if(el){on=el;el.classList.add('on');$('rail').classList.toggle('hold',$('rail').contains(el))}
+  host=host||(el&&screenEl.contains(el)?screenEl:document.body);if(card.parentNode!==host)host.append(card);
+  const t=text.trim();$('t').textContent=t.length>60?t.slice(0,60)+'…':t;
+  const [m,l,s]=explain(text);$('m').textContent=m;$('l').textContent=l;$('s').textContent=s;$('s').hidden=!s;
+  card.hidden=false;card.classList.remove('pop');void card.offsetWidth;card.classList.add('pop');
+  const p=inside(host,rect),w=host===document.body?document.documentElement.clientWidth:host.offsetWidth;
+  card.style.left=Math.max(16,Math.min(p.x,w-card.offsetWidth-16))+'px';
+  const over=host===screenEl&&p.b+10+card.offsetHeight>host.offsetHeight-8;
+  card.style.top=(over?Math.max(8,p.y-card.offsetHeight-10):p.b+10)+'px';
+}
+
+const EN={
+navgo:'Try it',get:'Download for Mac, free',go:'Try it first',again:'Try it again',
+links:'<a href="#try">Try it</a><a href="#what">What it explains</a><a href="#safe">Privacy</a><a href="#faq">FAQ</a>',
+h1:'<span class="hl">Stuck on a word?</span><br>Select it. Click.',
+lead:'Select the word that stops you, press a shortcut, and a plain explanation appears right beside it.',
+note:'Free · macOS 26 or later · needs <a href="#open">one extra step</a> the first time',
+h2o:'Opening it the first time',
+steps:'<li>Open <b>Huhkey.zip</b>, move Huhkey to your <b>Applications</b> folder, and open it.</li><li>When your Mac says it could not verify the app, click <b>Done</b>. You see this because the app is not registered with Apple yet.</li><li>Go to <b>System Settings → Privacy &amp; Security</b>, scroll down, and click <b>Open Anyway</b>.</li><li>When Huhkey starts, allow <b>Accessibility</b> so it can read the text you select. If you would rather not, copy the text and press ⌥Q instead.</li>',
+bar:'<b>Reader</b><span>File</span><span>Edit</span><span>View</span><span class="r"><span class="on-bar">Huhkey</span>4:20 PM</span>',
+read:'One small app was <span class="w">bootstrapped</span> by a single maker. It was built with <span class="w">vibe coding</span> and made <span class="w">$39</span> in its first week. Now the goal is to lower its <span class="w">churn</span>. The next <span class="w">deployment</span> brings a faster <span class="w main">API</span> for everyone.',
+h2a:'Right where you’re reading.',
+bento:'<div class="tile big ink"><div><ul class="was"><li>Select</li><li>Copy</li><li>Open an AI</li><li>Paste</li><li>Read</li></ul><div class="now">Select <span>→</span> Click</div></div><p>Five steps become two.</p></div><div class="tile blue"><div class="num">3039</div><p>words, from everyday basics to coding and news, have plain explanations written in advance.</p></div><div class="tile"><div><div class="from">$39</div><div class="to" id="won">About 52,200 Korean won</div></div><p>Pick your currency, and prices are converted at the day’s rate. This uses the rate from <span id="rateday">December 29, 2026</span>.</p></div><div class="tile big"><div><div class="pick"><span>You need to rebase or merge before you push.</span></div><div class="ans">You must move your changes to the top of the newest version or join separate parts of your work before sending it to the online place.</div></div><p>The AI built into your Mac handles long sentences. It can be wrong, so those answers are labeled.</p></div>',
+h2c:'What you select stays on your Mac',
+safe:'<div><h3>Explained on your Mac</h3><p>The internet is used only to fetch exchange rates, and your text is never sent with that request. For words that look like names there is a “Search Google” button; the word goes to Google only if you click it. Words missing from the list are noted on your Mac only, so they can be added later.</p></div><div><h3>Only when you press the shortcut</h3><p>The rest of the time it does not read your screen. It skips password fields too.</p></div><div><h3>Permission is optional</h3><p>Reading a selection directly needs the Accessibility permission. Without it, copy the text first, then press the shortcut.</p></div>',
+h2d:'Questions you may have',
+faq:'<details open><summary>Why does my Mac show a warning?</summary><p>Registering with Apple costs money and removes the warning. This app is not registered yet. If that worries you, try it on this page first.</p></details><details><summary>What can I change?</summary><p>In Settings you choose English or Korean, the currency prices are converted to, and what appears in the explanation, such as the everyday comparison.</p></details><details><summary>How much is it?</summary><p>It is free now. Some paid features may come later.</p></details><details><summary>Which Macs does it run on?</summary><p>Macs with an Apple chip (M1 or later) and macOS 26 or later. With Apple Intelligence on, it also explains long sentences and words outside the list. Without it, you get the 3039 words and currency conversion.</p></details><details><summary>Can an explanation be wrong?</summary><p>Yes. Explanations made by AI can be wrong, and the app says so on each one. The 3039 words written in advance are AI drafts too, and each is labeled as a draft until a person has checked it.</p></details><details><summary>What does the name mean?</summary><p>It is the key you press when you go “Huh?”</p></details>',
+h2e:'Stuck? Click.',endp:'Go back up to the Mac and try another word.',
+foot:'<span>Huhkey 0.3 · Glavro</span><span>macOS 26 or later · Apple chip</span><a href="https://www.exchangerate-api.com">Rates By Exchange Rate API</a>'};
+const KO={};all('[data-i]').forEach(e=>KO[e.dataset.i]=e.innerHTML);
+const CHIPS={ko:['API','이탈률','rate limit','MRR','바이브 코딩','배포','bootstrapped','토큰','캐시','커밋','merge','rebase','오픈 소스','에이전트','프롬프트','환경 변수','SaaS','SEO'],
+en:['API','churn','rate limit','MRR','vibe coding','deployment','bootstrapped','token','cache','commit','merge','rebase','open source','agent','prompt','environment variable','SaaS','SEO']};
+const SAY={ko:['글을 읽다가','모르는 말을 선택하고','⌥ Q를 누르면','바로 옆에 설명이 뜹니다','이제 다른 말도 눌러 보세요'],en:['You are reading','Select a word you don’t know','Press ⌥ Q','The explanation appears beside it','Now try another word']};
+
+// 0 읽는 중, 1 선택, 2 단축키, 3 설명
+let step=-1,scrub=false,timers=[];
+function show(n){
+  if(n===step)return;step=n;stage.dataset.step=Math.min(n,3);$('say').textContent=SAY[lang][n];
+  if(n===4&&on&&!card.hidden)return;
+  const w=stage.querySelector('.w.main'),p=inside(screenEl,last(w));
+  $('ptr').style.transform=n===0?`translate(${screenEl.offsetWidth*.72}px,${screenEl.offsetHeight*.72}px)`:`translate(${p.r-4}px,${p.b-12}px)`;
+  if(n>=3)open(w.textContent,last(w),w);
+  else{close();if(n>0){on=w;w.classList.add('on')}}
+}
+function stop(){timers.forEach(clearTimeout);timers=[]}
+function onScroll(){
+  $('nav').classList.toggle('day',$('day').getBoundingClientRect().top<40&&document.querySelector('.end').getBoundingClientRect().top>40);
+  if(!scrub)return;
+  const r=stage.getBoundingClientRect(),p=Math.max(0,Math.min(1,-r.top/(r.height-innerHeight)));
+  $('mac').style.transform=`scale(${.74+.26*Math.min(1,p/.25)})`;
+  if(on&&!screenEl.contains(on)&&p===0)return;
+  show(p<.25?0:p<.42?1:p<.55?2:p<.8?3:4);
+}
+function layout(){
+  scrub=matchMedia('(min-width:900px) and (min-height:680px) and (prefers-reduced-motion:no-preference)').matches;
+  document.body.classList.toggle('scrub',scrub);$('mac').style.transform='';stop();step=-1;
+  if(scrub)onScroll();else{show(4);onScroll()}
+}
+function setLang(l,save){
+  lang=l;close();document.documentElement.lang=l;
+  document.title=l==='ko'?'Huhkey — 모르는 말을 바로 쉽게':'Huhkey: plain explanations, right where you read';
+  all('[data-i]').forEach(e=>e.innerHTML=(l==='ko'?KO:EN)[e.dataset.i]);
+  $('chips').innerHTML=[0,1].map(k=>CHIPS[l].map(c=>`<li${k?' aria-hidden="true"':''}><button type="button"${k?' tabindex="-1"':''}>${c}</button></li>`).join('')).join('');
+  paintRate();
+  $('x').setAttribute('aria-label',l==='ko'?'닫기':'Close');
+  all('.w').forEach(e=>{e.tabIndex=0;e.setAttribute('role','button')});
+  all('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l));
+  if(save)try{localStorage.setItem('huhkey-lang',l)}catch{}
+  layout();
+}
+all('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang,true));
+const toggle=el=>{stop();on===el&&!card.hidden?close():open(el.textContent,last(el),el)};
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b)toggle(b)};
+$('read').onclick=e=>{const el=e.target.closest('.w');if(el&&!String(getSelection()).trim())toggle(el)};
+$('read').onkeydown=e=>{const el=e.target.closest('.w');if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggle(el)}};
+all('[data-try]').forEach(a=>a.onclick=e=>{e.preventDefault();close();
+  const top=stage.getBoundingClientRect().top+scrollY;
+  scrollTo({top:scrub?top+(stage.offsetHeight-innerHeight)*.88:top-20});
+  if(!scrub&&!matchMedia('(prefers-reduced-motion:reduce)').matches){stop();step=-1;show(0);timers=[[1,900],[2,1900],[3,2500],[4,4500]].map(([n,t])=>setTimeout(()=>show(n),t))}
+});
+addEventListener('keydown',e=>{
+  if(e.key==='Escape')return close();
+  if(e.code==='KeyQ'&&e.altKey){const g=getSelection(),t=String(g);if(!t.trim())return;e.preventDefault();const r=g.getRangeAt(0);open(t,r.getBoundingClientRect(),null,screenEl.contains(r.commonAncestorContainer)?screenEl:document.body)}
+});
+document.addEventListener('pointerdown',e=>{if(!card.hidden&&!card.contains(e.target)&&!e.target.closest('.w,.chips button'))close()});
+$('x').onclick=close;
+let width=innerWidth,height=innerHeight;
+addEventListener('resize',()=>{if(innerWidth===width&&Math.abs(innerHeight-height)<120)return;width=innerWidth;height=innerHeight;close();layout()});
+addEventListener('scroll',onScroll,{passive:true});
+let saved;try{saved=localStorage.getItem('huhkey-lang')}catch{}
+const start=saved==='ko'||saved==='en'?saved:navigator.language.startsWith('ko')?'ko':'en';
+document.fonts.ready.then(()=>{setLang(start);getRate()});
+</script>
+</body>
+</html>
