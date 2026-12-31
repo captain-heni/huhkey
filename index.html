@@ -186,7 +186,7 @@ footer{margin-top:clamp(80px,11vw,152px);padding-block:24px 32px;border-top:1px 
     <h2 data-i="h2a">읽던 자리에서, 바로.</h2>
     <div class="bento" data-i="bento">
       <div class="tile big ink"><div><ul class="was"><li>선택</li><li>복사</li><li>AI 열기</li><li>붙여넣기</li><li>답 읽기</li></ul><div class="now">선택 <span>→</span> 딸깍</div></div><p>다섯 번 할 일이 두 번으로 끝납니다.</p></div>
-      <div class="tile blue"><div class="num">3039</div><p>학교, 친구 같은 기본 말부터 코딩, 뉴스까지 3039개는 미리 써 둔 쉬운 설명이 바로 나옵니다.</p></div>
+      <div class="tile blue"><div class="num">3099</div><p>학교, 친구 같은 기본 말부터 코딩, 뉴스까지 3099개는 미리 써 둔 쉬운 설명이 바로 나옵니다.</p></div>
       <div class="tile"><div><div class="from">$39</div><div class="to" id="won">약 5만 2천 원</div></div><p>어느 나라 돈으로 볼지 고르면 그날 환율로 계산합니다. 이 값은 <span id="rateday">2026년 12월 29일</span> 기준입니다.</p></div>
       <div class="tile big"><div><div class="pick"><span>push 전에 rebase 하거나 merge 해야 합니다.</span></div><div class="ans">내 컴퓨터에 있는 일을 인터넷에 올리기 전에 내용을 다시 정리하거나 따로 하던 일을 하나로 모아야 합니다.</div></div><p>긴 문장은 맥에 들어 있는 AI가 풉니다. 틀릴 수 있어서 설명마다 표시합니다.</p></div>
     </div>
@@ -212,8 +212,8 @@ footer{margin-top:clamp(80px,11vw,152px);padding-block:24px 32px;border-top:1px 
       <details open><summary>왜 경고가 뜨나요?</summary><p>애플에 돈을 내고 등록하면 경고가 사라지는데, 아직 등록하지 않았습니다. 찜찜하면 위의 맥 화면에서 먼저 해보세요.</p></details>
       <details><summary>무엇을 바꿀 수 있나요?</summary><p>설정에서 한국어와 영어, 어느 나라 돈으로 바꿀지, 그리고 비유처럼 설명창에 넣을 것을 고를 수 있습니다.</p></details>
       <details><summary>얼마인가요?</summary><p>지금은 무료입니다. 나중에 돈을 받는 기능이 생길 수 있습니다.</p></details>
-      <details><summary>어떤 맥에서 되나요?</summary><p>macOS 26 이상이고 애플 칩(M1 이상)이 들어 있는 맥입니다. Apple Intelligence를 켜면 단어장에 없는 말과 긴 문장도 풀어 줍니다. 끄면 단어 3039개와 돈 계산만 됩니다.</p></details>
-      <details><summary>설명이 틀릴 수도 있나요?</summary><p>네. AI가 만든 설명은 틀릴 수 있어서 그렇다고 표시합니다. 미리 써 둔 단어 3039개도 AI가 쓴 초안이라, 사람이 확인하기 전에는 ‘AI 초안’이라고 나옵니다.</p></details>
+      <details><summary>어떤 맥에서 되나요?</summary><p>macOS 26 이상이고 애플 칩(M1 이상)이 들어 있는 맥입니다. Apple Intelligence를 켜면 단어장에 없는 말과 긴 문장도 풀어 줍니다. 끄면 단어 3099개와 돈 계산만 됩니다.</p></details>
+      <details><summary>설명이 틀릴 수도 있나요?</summary><p>네. AI가 만든 설명은 틀릴 수 있어서 그렇다고 표시합니다. 미리 써 둔 단어 3099개도 AI가 쓴 초안이라, 사람이 확인하기 전에는 ‘AI 초안’이라고 나옵니다.</p></details>
       <details><summary>이름은 무슨 뜻인가요?</summary><p>영어로 “Huh?”는 “응? 뭐라고?”라는 말입니다. 그럴 때 누르는 키라서 Huhkey입니다.</p></details>
     </div>
   </section>
@@ -235,16 +235,16 @@ footer{margin-top:clamp(80px,11vw,152px);padding-block:24px 32px;border-top:1px 
 <script>
 const $=id=>document.getElementById(id), all=q=>[...document.querySelectorAll(q)], card=$('card'), stage=$('try'), screenEl=$('screen'), map=new Map();
 const tidy=s=>s.replace(/^[\s\p{P}`]+|[\s\p{P}`]+$/gu,'').split(/\s+/).join(' '), key=s=>tidy(s).toLowerCase(), exact=new Map();
-const look=s=>{const k=s.toLowerCase();return exact.has(k)&&exact.get(k)!==s?undefined:map.get(k)};
-for(const w of WORDS){for(const k of [w.말,...w.다른이름])map.set(key(k),w);for(const k of w.그대로||[])exact.set(key(k),tidy(k))}
+const look=s=>exact.get(s)||map.get(s.toLowerCase());
+for(const w of WORDS){const own=(w.그대로||[]).map(tidy);for(const k of own)exact.set(k,w);for(const k of [w.말,...w.다른이름])if(!own.includes(tidy(k)))map.set(key(k),w)}
 const ENDS=['해야','하고','하는','에서','에게','으로','이나','이란','이며','까지','부터','하기','하면','은','는','이','가','을','를','에','의','로','와','과','도','란','나'];
 function find(s){const k=tidy(s),w=look(k);if(w)return w;
   for(const e of ENDS)if(k.endsWith(e)&&k.length>e.length){const c=look(k.slice(0,-e.length).trim());if(c)return c}}
 function explain(s){
   if(s.trim()==='$39'){const w=Math.round(rate.krw).toLocaleString('en-US');return lang==='ko'?[won()+'입니다.',`1달러 = ${w}원 · ${rateDay({month:'long',day:'numeric'})} 기준`,'']:[won()+'.',`1 USD = ${w} KRW · ${rateDay({month:'long',day:'numeric'})} rate`,'']}
   const w=find(s);if(w)return lang==='ko'?[w.뜻,w.비유,w.확인?'Huhkey 단어장':'AI 초안 · 아직 확인 안 함']:[w.영어뜻,w.영어비유,w.확인?'Huhkey word list':'AI draft · not checked yet'];
-  if(lang==='en')return ['This page only knows 3039 words.','The Mac app asks the AI built into your Mac about everything else.',''];
-  return ['이 홈페이지에는 단어 3039개만 들어 있습니다.','맥용 Huhkey에서는 이런 말도 맥의 AI가 풀어 줍니다.',''];
+  if(lang==='en')return ['This page only knows 3099 words.','The Mac app asks the AI built into your Mac about everything else.',''];
+  return ['이 홈페이지에는 단어 3099개만 들어 있습니다.','맥용 Huhkey에서는 이런 말도 맥의 AI가 풀어 줍니다.',''];
 }
 let on,lang='ko';
 // 그날 환율. 받아 오지 못하면 적어 둔 값과 그 날짜를 보여 준다.
@@ -284,11 +284,11 @@ steps:'<li>Open <b>Huhkey.zip</b>, move Huhkey to your <b>Applications</b> folde
 bar:'<b>Reader</b><span>File</span><span>Edit</span><span>View</span><span class="r"><span class="on-bar">Huhkey</span>4:20 PM</span>',
 read:'One small app was <span class="w">bootstrapped</span> by a single maker. It was built with <span class="w">vibe coding</span> and made <span class="w">$39</span> in its first week. Now the goal is to lower its <span class="w">churn</span>. The next <span class="w">deployment</span> brings a faster <span class="w main">API</span> for everyone.',
 h2a:'Right where you’re reading.',
-bento:'<div class="tile big ink"><div><ul class="was"><li>Select</li><li>Copy</li><li>Open an AI</li><li>Paste</li><li>Read</li></ul><div class="now">Select <span>→</span> Click</div></div><p>Five steps become two.</p></div><div class="tile blue"><div class="num">3039</div><p>words, from everyday basics to coding and news, have plain explanations written in advance.</p></div><div class="tile"><div><div class="from">$39</div><div class="to" id="won">About 52,200 Korean won</div></div><p>Pick your currency, and prices are converted at the day’s rate. This uses the rate from <span id="rateday">December 29, 2026</span>.</p></div><div class="tile big"><div><div class="pick"><span>You need to rebase or merge before you push.</span></div><div class="ans">You must move your changes to the top of the newest version or join separate parts of your work before sending it to the online place.</div></div><p>The AI built into your Mac handles long sentences. It can be wrong, so those answers are labeled.</p></div>',
+bento:'<div class="tile big ink"><div><ul class="was"><li>Select</li><li>Copy</li><li>Open an AI</li><li>Paste</li><li>Read</li></ul><div class="now">Select <span>→</span> Click</div></div><p>Five steps become two.</p></div><div class="tile blue"><div class="num">3099</div><p>words, from everyday basics to coding and news, have plain explanations written in advance.</p></div><div class="tile"><div><div class="from">$39</div><div class="to" id="won">About 52,200 Korean won</div></div><p>Pick your currency, and prices are converted at the day’s rate. This uses the rate from <span id="rateday">December 29, 2026</span>.</p></div><div class="tile big"><div><div class="pick"><span>You need to rebase or merge before you push.</span></div><div class="ans">You must move your changes to the top of the newest version or join separate parts of your work before sending it to the online place.</div></div><p>The AI built into your Mac handles long sentences. It can be wrong, so those answers are labeled.</p></div>',
 h2c:'What you select stays on your Mac',
 safe:'<div><h3>Explained on your Mac</h3><p>The internet is used only to fetch exchange rates, and your text is never sent with that request. For words that look like names there is a “Search Google” button; the word goes to Google only if you click it. Words missing from the list are noted on your Mac only, so they can be added later.</p></div><div><h3>Only when you press the shortcut</h3><p>The rest of the time it does not read your screen. It skips password fields too.</p></div><div><h3>Permission is optional</h3><p>Reading a selection directly needs the Accessibility permission. Without it, copy the text first, then press the shortcut.</p></div>',
 h2d:'Questions you may have',
-faq:'<details open><summary>Why does my Mac show a warning?</summary><p>Registering with Apple costs money and removes the warning. This app is not registered yet. If that worries you, try it on this page first.</p></details><details><summary>What can I change?</summary><p>In Settings you choose English or Korean, the currency prices are converted to, and what appears in the explanation, such as the everyday comparison.</p></details><details><summary>How much is it?</summary><p>It is free now. Some paid features may come later.</p></details><details><summary>Which Macs does it run on?</summary><p>Macs with an Apple chip (M1 or later) and macOS 26 or later. With Apple Intelligence on, it also explains long sentences and words outside the list. Without it, you get the 3039 words and currency conversion.</p></details><details><summary>Can an explanation be wrong?</summary><p>Yes. Explanations made by AI can be wrong, and the app says so on each one. The 3039 words written in advance are AI drafts too, and each is labeled as a draft until a person has checked it.</p></details><details><summary>What does the name mean?</summary><p>It is the key you press when you go “Huh?”</p></details>',
+faq:'<details open><summary>Why does my Mac show a warning?</summary><p>Registering with Apple costs money and removes the warning. This app is not registered yet. If that worries you, try it on this page first.</p></details><details><summary>What can I change?</summary><p>In Settings you choose English or Korean, the currency prices are converted to, and what appears in the explanation, such as the everyday comparison.</p></details><details><summary>How much is it?</summary><p>It is free now. Some paid features may come later.</p></details><details><summary>Which Macs does it run on?</summary><p>Macs with an Apple chip (M1 or later) and macOS 26 or later. With Apple Intelligence on, it also explains long sentences and words outside the list. Without it, you get the 3099 words and currency conversion.</p></details><details><summary>Can an explanation be wrong?</summary><p>Yes. Explanations made by AI can be wrong, and the app says so on each one. The 3099 words written in advance are AI drafts too, and each is labeled as a draft until a person has checked it.</p></details><details><summary>What does the name mean?</summary><p>It is the key you press when you go “Huh?”</p></details>',
 h2e:'Stuck? Click.',endp:'Go back up to the Mac and try another word.',
 foot:'<span>Huhkey 0.3 · Glavro</span><span>macOS 26 or later · Apple chip</span><a href="https://www.exchangerate-api.com">Rates By Exchange Rate API</a>'};
 const KO={};all('[data-i]').forEach(e=>KO[e.dataset.i]=e.innerHTML);
