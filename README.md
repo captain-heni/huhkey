@@ -9,7 +9,7 @@
 <img src="card-en.png" width="420" alt="The Huhkey card explaining the word churn">
 
 - **Two steps, not five.** No copying, opening an AI, and pasting.
-- **3099 words are built in,** from everyday basics to coding, money and news, in English and Korean.
+- **3120 words are built in,** from everyday basics to coding, money and news, in English and Korean.
 - **Long sentences** are explained by the AI that comes with your Mac.
 - **Prices** like $39 are converted to your currency.
 
@@ -44,7 +44,7 @@ Needs a Mac with an Apple chip (M1 or later) and macOS 26 or later. Turn on Appl
 
 <img src="card-ko.png" width="420" alt="이탈률을 설명하는 Huhkey 카드">
 
-- 기본 말부터 코딩, 돈, 뉴스까지 **단어 3099개**가 들어 있습니다.
+- 기본 말부터 코딩, 돈, 뉴스까지 **단어 3120개**가 들어 있습니다.
 - 긴 문장은 맥에 들어 있는 AI가 풀어 줍니다.
 - $39 같은 값은 원하는 돈으로 바꿔 보여 줍니다.
 - 고른 글은 맥 안에서 설명하고 인터넷에 올리지 않습니다. 이름처럼 보이는 말에 나오는 ‘구글에서 찾기’를 직접 누를 때만 그 말이 구글로 갑니다.
